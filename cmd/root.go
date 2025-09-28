@@ -12,8 +12,8 @@ import (
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
 	Use:   "todo",
-	Short: "Todo-List APP",
-	Long:  "App to help organize work items in your CLI",
+	Short: "Todo-List App",
+	Long:  "Todo-List app to help organize work items in your CLI",
 	// Uncomment the following line if your bare application
 	// has an action associated with it:
 	// Run: func(cmd *cobra.Command, args []string) { },
