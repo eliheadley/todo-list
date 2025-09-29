@@ -1,20 +1,18 @@
 [
  {
-  "ID": 1,
   "Title": "Go to the gym",
   "Completed": false,
-  "Created_At": "09/27/2025 09:31:32",
+  "Created_At": "2025-09-28T11:09:52-04:00",
   "Updated_At": "",
   "Priority": 1,
   "Due_Date": ""
  },
  {
-  "ID": 2,
-  "Title": "Do the Dishes",
+  "Title": "Do the dishes",
   "Completed": false,
-  "Created_At": "2025-09-28T12:27:37Z",
-  "Updated_At": "2025-09-28T12:27:37Z",
+  "Created_At": "2025-09-28T11:10:23-04:00",
+  "Updated_At": "",
   "Priority": 1,
-  "Due_Date": "09/28/2025"
+  "Due_Date": ""
  }
 ]

@@ -1,11 +1,10 @@
 /*
 Copyright © 2025 NAME HERE <EMAIL ADDRESS>
-
 */
 package cmd
 
 import (
-	"fmt"
+	"todo-list/internal/tasks"
 
 	"github.com/spf13/cobra"
 )
@@ -13,16 +12,9 @@ import (
 // listCmd represents the list command
 var listCmd = &cobra.Command{
 	Use:   "list",
-	Short: "A brief description of your command",
-	Long: `A longer description that spans multiple lines and likely contains examples
-and usage of using your command. For example:
-
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
-	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("list called")
-	},
+	Short: "List current tasks.",
+	Long:  "List the id, completion status, and title for all current tasks.",
+	Run:   func(cmd *cobra.Command, args []string) { tasks.PrintTasks() },
 }
 
 func init() {

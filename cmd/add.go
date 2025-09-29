@@ -1,27 +1,32 @@
 /*
 Copyright © 2025 NAME HERE <EMAIL ADDRESS>
-
 */
 package cmd
 
 import (
 	"fmt"
+	"todo-list/internal/tasks"
+
+	// "todo-list/internal/tasks"
 
 	"github.com/spf13/cobra"
 )
 
+var priority int
+var dueDate string
+
 // addCmd represents the add command
 var addCmd = &cobra.Command{
 	Use:   "add",
-	Short: "A brief description of your command",
-	Long: `A longer description that spans multiple lines and likely contains examples
-and usage of using your command. For example:
-
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
+	Short: "Add a new task.",
+	Long:  "Add a new task to the task list by providing the title.",
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("add called")
+		if len(args) != 1 {
+			fmt.Printf("Invalid number of arguments. Expected 1 argument got %d", len(args))
+			return
+		}
+		title := args[0]
+		tasks.AddTask(title, priority, dueDate)
 	},
 }
 
@@ -36,5 +41,6 @@ func init() {
 
 	// Cobra supports local flags which will only run when this command
 	// is called directly, e.g.:
-	// addCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+	addCmd.Flags().IntVarP(&priority, "priority", "p", 1, "Set priority for a task (1, 2, 3...). Defaults to 1")
+	addCmd.Flags().StringVarP(&dueDate, "dueDate", "d", "", "Set the due date for a task. Format yyyy-mm-ddThh:mm:ss")
 }

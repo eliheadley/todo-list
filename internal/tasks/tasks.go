@@ -2,6 +2,7 @@ package tasks
 
 import (
 	"fmt"
+	"log"
 	"time"
 
 	"todo-list/internal/models"
@@ -9,29 +10,16 @@ import (
 )
 
 var taskList []models.Task = []models.Task{}
-var id int
 
-func LoadTasks() error {
+func init() {
 	// Load task json into slice
 	if err := storage.LoadTaskJSON(&taskList); err != nil {
-		return fmt.Errorf("tasks: could not load json data:\n %w", err)
+		log.Fatal(err)
 	}
-
-	// Get the last ID in the list
-	largestID := -1
-	for _, task := range taskList {
-		if task.ID > largestID {
-			largestID = task.ID
-		}
-	}
-
-	id = largestID
-
-	return nil
 }
 
 func PrintTasks() {
-	for _, task := range taskList {
+	for i, task := range taskList {
 		var isComplete string
 		if task.Completed {
 			isComplete = "[x]"
@@ -39,19 +27,18 @@ func PrintTasks() {
 			isComplete = "[ ]"
 		}
 
-		fmt.Printf("%d. %v %v\n", task.ID, isComplete, task.Title)
+		fmt.Printf("%d. %v %v\n", i+1, isComplete, task.Title)
 	}
 }
 
 func AddTask(title string, priority int, dueDate string) error {
 	// Get the current time in UTC
-	currentTime := time.Now().UTC()
+	currentTime := time.Now()
 	// Format the time using RFC3339, which is a profile of ISO 8601
 	isoFormattedTime := currentTime.Format(time.RFC3339)
 
 	// Create new task
 	newTask := models.Task{
-		ID:         getNextId(),
 		Title:      title,
 		Completed:  false,
 		Created_At: isoFormattedTime,
@@ -73,8 +60,13 @@ func UpdateTask() {
 
 }
 
-func DeleteTask() {
+func DeleteTask(id int) (bool, error) {
 
+	if err := storage.SaveTaskJSON(taskList); err != nil {
+		return false, fmt.Errorf("tasks: could not save json data:\n %w", err)
+	}
+
+	return true, nil
 }
 
 func MarkDone() {
@@ -87,9 +79,4 @@ func MarkUndone() {
 
 func ClearCompleted() {
 
-}
-
-func getNextId() int {
-	id++
-	return id
 }

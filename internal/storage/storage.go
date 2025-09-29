@@ -4,14 +4,30 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"todo-list/internal/models"
 )
 
 var filePath string = "./data/tasks.json"
 
+func fileExists(filename string) bool {
+	_, err := os.Stat(filename)
+	return err == nil || !os.IsNotExist(err)
+}
+
 func LoadTaskJSON(tasks *[]models.Task) error {
+	//Create file if it does not exist
+	if !fileExists(filePath) {
+		f, err := os.Create(filePath)
+		if err != nil {
+			return fmt.Errorf("storage: could not create tasks.json file:\n %w", err)
+		}
+		defer f.Close()
+
+		*tasks = []models.Task{}
+		return nil
+	}
+
 	jsonBytes, err := os.ReadFile(filePath)
 	if err != nil {
 		return fmt.Errorf("storage: could not read from tasks.json:\n %w", err)
@@ -32,14 +48,4 @@ func SaveTaskJSON(tasks []models.Task) error {
 	}
 
 	return os.WriteFile(filePath, data, 0664)
-}
-
-func getFilepath() (string, error) {
-	cwd, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
-
-	dir := filepath.Dir(cwd)
-	return filepath.Join(dir, "..", "..", "data", "tasks.json"), nil
 }
