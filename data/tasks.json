@@ -6,13 +6,5 @@
   "Updated_At": "",
   "Priority": 1,
   "Due_Date": ""
- },
- {
-  "Title": "Do the dishes",
-  "Completed": false,
-  "Created_At": "2025-09-28T11:10:23-04:00",
-  "Updated_At": "",
-  "Priority": 1,
-  "Due_Date": ""
  }
 ]

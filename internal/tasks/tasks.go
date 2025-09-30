@@ -56,27 +56,84 @@ func AddTask(title string, priority int, dueDate string) error {
 	return nil
 }
 
-func UpdateTask() {
-
-}
-
-func DeleteTask(id int) (bool, error) {
-
-	if err := storage.SaveTaskJSON(taskList); err != nil {
-		return false, fmt.Errorf("tasks: could not save json data:\n %w", err)
+func UpdateTask(idx int) error {
+	idx--
+	if idx < 0 || idx >= len(taskList) {
+		fmt.Print("Invalid task number")
+		return nil
 	}
 
-	return true, nil
+	taskList[idx].Completed = true
+
+	if err := storage.SaveTaskJSON(taskList); err != nil {
+		return fmt.Errorf("tasks: could not save json data:\n %w", err)
+	}
+
+	return nil
+
 }
 
-func MarkDone() {
+func DeleteTask(idx int) error {
+	idx--
+	if idx < 0 || idx >= len(taskList) {
+		fmt.Print("Invalid task number")
+		return nil
+	}
 
+	taskList = append(taskList[:idx], taskList[idx+1:]...)
+
+	if err := storage.SaveTaskJSON(taskList); err != nil {
+		return fmt.Errorf("tasks: could not save json data:\n %w", err)
+	}
+
+	return nil
 }
 
-func MarkUndone() {
+func MarkDone(idx int) error {
+	idx--
+	if idx < 0 || idx >= len(taskList) {
+		fmt.Print("Invalid task number")
+		return nil
+	}
 
+	taskList[idx].Completed = true
+
+	if err := storage.SaveTaskJSON(taskList); err != nil {
+		return fmt.Errorf("tasks: could not save json data:\n %w", err)
+	}
+
+	return nil
 }
 
-func ClearCompleted() {
+func MarkUndone(idx int) error {
+	idx--
+	if idx < 0 || idx >= len(taskList) {
+		fmt.Print("Invalid task number")
+		return nil
+	}
 
+	taskList[idx].Completed = false
+
+	if err := storage.SaveTaskJSON(taskList); err != nil {
+		return fmt.Errorf("tasks: could not save json data:\n %w", err)
+	}
+
+	return nil
+}
+
+func ClearCompleted() error {
+	// Keep all incomplete tasks
+	var filtered []models.Task
+	for _, task := range taskList {
+		if !task.Completed {
+			filtered = append(filtered, task)
+		}
+	}
+	taskList = filtered
+
+	if err := storage.SaveTaskJSON(taskList); err != nil {
+		return fmt.Errorf("tasks: could not save json data:\n %w", err)
+	}
+
+	return nil
 }

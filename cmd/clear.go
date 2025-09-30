@@ -1,11 +1,11 @@
 /*
 Copyright © 2025 NAME HERE <EMAIL ADDRESS>
-
 */
 package cmd
 
 import (
 	"fmt"
+	"todo-list/internal/tasks"
 
 	"github.com/spf13/cobra"
 )
@@ -13,15 +13,13 @@ import (
 // clearCmd represents the clear command
 var clearCmd = &cobra.Command{
 	Use:   "clear",
-	Short: "A brief description of your command",
-	Long: `A longer description that spans multiple lines and likely contains examples
-and usage of using your command. For example:
-
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
+	Short: "Clear completed tasks",
+	Long:  "Clear all completed tasks from the task list",
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("clear called")
+		// Check if task list was saved
+		if err := tasks.ClearCompleted(); err != nil {
+			fmt.Print("Failed to save updated task list")
+		}
 	},
 }
 
