@@ -7,8 +7,6 @@ import (
 	"fmt"
 	"todo-list/internal/tasks"
 
-	// "todo-list/internal/tasks"
-
 	"github.com/spf13/cobra"
 )
 
@@ -41,6 +39,6 @@ func init() {
 
 	// Cobra supports local flags which will only run when this command
 	// is called directly, e.g.:
-	addCmd.Flags().IntVarP(&priority, "priority", "p", 1, "Set priority for a task (1, 2, 3...). Defaults to 1")
+	addCmd.Flags().IntVarP(&priority, "priority", "p", 0, "Set priority for a task (1, 2, 3...). Defaults to 1")
 	addCmd.Flags().StringVarP(&dueDate, "dueDate", "d", "", "Set the due date for a task. Format yyyy-mm-ddThh:mm:ss")
 }

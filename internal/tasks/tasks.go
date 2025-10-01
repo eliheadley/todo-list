@@ -37,6 +37,10 @@ func AddTask(title string, priority int, dueDate string) error {
 	// Format the time using RFC3339, which is a profile of ISO 8601
 	isoFormattedTime := currentTime.Format(time.RFC3339)
 
+	if priority < 1 {
+		priority = 1
+	}
+
 	// Create new task
 	newTask := models.Task{
 		Title:      title,
@@ -56,19 +60,37 @@ func AddTask(title string, priority int, dueDate string) error {
 	return nil
 }
 
-func UpdateTask(idx int) error {
+func UpdateTask(idx int, title string, priority int, dueDate string) error {
 	idx--
 	if idx < 0 || idx >= len(taskList) {
 		fmt.Print("Invalid task number")
 		return nil
 	}
 
-	taskList[idx].Completed = true
+	// Update fields on struct
+	var isUpdated bool = false
+	if title != "" {
+		taskList[idx].Title = title
+		isUpdated = true
+	}
+	if priority < 1 {
+		taskList[idx].Priority = priority
+		isUpdated = true
+	}
+	if dueDate != "" {
+		taskList[idx].Due_Date = dueDate
+		isUpdated = true
+	}
 
+	// Only save the json if the list has been updated
+	if !isUpdated {
+		return nil
+	}
+
+	// Save updated list
 	if err := storage.SaveTaskJSON(taskList); err != nil {
 		return fmt.Errorf("tasks: could not save json data:\n %w", err)
 	}
-
 	return nil
 
 }
@@ -136,4 +158,25 @@ func ClearCompleted() error {
 	}
 
 	return nil
+}
+
+func PrintTaskInfo(idx int) {
+	idx--
+	if idx < 0 || idx >= len(taskList) {
+		fmt.Print("Invalid task number")
+		return
+	}
+
+	task := taskList[idx]
+	fmt.Printf(
+		"Task #%d info:\n - title: %v\n - completed: %v\n - created_at: %v\n - updated_at: %v\n - priority: %d\n  - due_date: %v\n",
+		idx+1,
+		task.Title,
+		task.Completed,
+		task.Created_At,
+		task.Updated_At,
+		task.Priority,
+		task.Due_Date,
+	)
+
 }
