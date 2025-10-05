@@ -4,28 +4,59 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"todo-list/internal/models"
 )
 
-var filePath string = "./data/tasks.json"
+func getFilePath() (string, error) {
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		return "", err
+	}
+
+	appDir := filepath.Join(configDir, "todo-list-cli")
+
+	if err := os.MkdirAll(appDir, os.ModePerm); err != nil {
+		return "", err
+	}
+
+	filePath := filepath.Join(appDir, "tasks.json")
+
+	return filePath, nil
+}
 
 func fileExists(filename string) bool {
 	_, err := os.Stat(filename)
 	return err == nil || !os.IsNotExist(err)
 }
 
-func LoadTaskJSON(tasks *[]models.Task) error {
-	//Create file if it does not exist
+func createFileIfNotExits(filePath string) error {
+	// Check if file exists
 	if !fileExists(filePath) {
-		f, err := os.Create(filePath)
-		if err != nil {
-			return fmt.Errorf("storage: could not create tasks.json file:\n %w", err)
-		}
-		defer f.Close()
+		tasks := []models.Task{}
 
-		*tasks = []models.Task{}
-		return nil
+		data, err := json.MarshalIndent(tasks, "", " ")
+		if err != nil {
+			return err
+		}
+
+		return os.WriteFile(filePath, data, 0664)
+	}
+
+	return nil
+}
+
+func LoadTaskJSON(tasks *[]models.Task) error {
+	filePath, err := getFilePath()
+	if err != nil {
+		return fmt.Errorf("storage: could make filepath for tasks.json:\n %w", err)
+	}
+
+	// Create file if it doesn't exist
+	err = createFileIfNotExits(filePath)
+	if err != nil {
+		return fmt.Errorf("storage: could not create tasks.json file:\n %w", err)
 	}
 
 	jsonBytes, err := os.ReadFile(filePath)
@@ -42,6 +73,11 @@ func LoadTaskJSON(tasks *[]models.Task) error {
 }
 
 func SaveTaskJSON(tasks []models.Task) error {
+	filePath, err := getFilePath()
+	if err != nil {
+		return fmt.Errorf("storage: could make filepath for tasks.json:\n %w", err)
+	}
+
 	data, err := json.MarshalIndent(tasks, "", " ")
 	if err != nil {
 		return fmt.Errorf("storage: could not marshal json:\n %w", err)

@@ -19,6 +19,10 @@ func init() {
 }
 
 func PrintTasks() {
+	if len(taskList) == 0 {
+		fmt.Println("There are currently no tasks")
+	}
+
 	for i, task := range taskList {
 		var isComplete string
 		if task.Completed {
